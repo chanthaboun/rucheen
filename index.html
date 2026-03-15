@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ຮູ້ຈີນ — ຂ່າວຈີນ ສຳລັບຄົນລາວ</title>
+    <meta name="description" content="ຮູ້ຈີນ — ແຫຼ່ງຂ່າວ ວັດທະນະທຳ ເສດຖະກິດ ເທັກໂນໂລຊີ ແລະ ປະສົບການ ກ່ຽວກັບປະເທດຈີນ ສຳລັບຄົນລາວ">
+    <meta property="og:title" content="ຮູ້ຈີນ — RuCheen">
+    <meta property="og:description" content="ແຫຼ່ງຂ່າວ ແລະ ເລື່ອງລາວກ່ຽວກັບປະເທດຈີນ ສຳລັບຄົນລາວ">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>龍</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif+Lao:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+
+    <style>
+    /* ============================================
+       ຮູ້ຈີນ — Professional News Platform
+       ============================================ */
+    :root {
+        --red: #C41E1E;
+        --red-deep: #8B0000;
+        --red-glow: rgba(196,30,30,0.12);
+        --red-soft: rgba(196,30,30,0.06);
+        --gold: #C4993E;
+        --gold-soft: rgba(196,153,62,0.1);
+        --black: #0A0A0A;
+        --dark-1: #111111;
+        --dark-2: #1A1A1A;
+        --dark-3: #222222;
+        --dark-4: #2C2C2C;
+        --gray-1: #555555;
+        --gray-2: #777777;
+        --gray-3: #999999;
+        --gray-4: #BBBBBB;
+        --white: #F0F0F0;
+        --white-pure: #FFFFFF;
+        --font-lao: 'Noto Sans Lao', sans-serif;
+        --font-serif: 'Noto Serif Lao', serif;
+        --font-body: 'Noto Sans', 'Noto Sans Lao', sans-serif;
+        --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        --radius: 10px;
+        --radius-lg: 16px;
+        --shadow: 0 2px 20px rgba(0,0,0,0.3);
+        --shadow-lg: 0 8px 40px rgba(0,0,0,0.4);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: var(--font-lao);
+        background: var(--black);
+        color: var(--white);
+        line-height: 1.8;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- NAV ---- */
+    .nav {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+        background: rgba(10,10,10,0.85);
+        backdrop-filter: blur(24px) saturate(1.4);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        border-bottom: 1px solid rgba(196,30,30,0.1);
+        transition: all 0.4s var(--ease);
+    }
+    .nav.solid { background: rgba(10,10,10,0.97); border-bottom-color: rgba(196,30,30,0.25); }
+    .nav-inner {
+        display: flex; align-items: center; justify-content: space-between;
+        height: 64px; max-width: 1240px; margin: 0 auto; padding: 0 24px;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
+    .nav-logo-icon { font-size: 22px; color: var(--red); }
+    .nav-logo-text { font-size: 20px; font-weight: 800; letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 4px; list-style: none; }
+    .nav-links a {
+        color: var(--gray-3); font-size: 13px; font-weight: 500; text-decoration: none;
+        padding: 7px 14px; border-radius: 6px; transition: all 0.25s var(--ease);
+        letter-spacing: 0.3px;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white-pure); background: var(--red); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-admin-btn {
+        font-size: 12px; font-weight: 600; color: var(--gold);
+        border: 1px solid rgba(196,153,62,0.3); background: none;
+        padding: 6px 14px; border-radius: 6px; cursor: pointer;
+        transition: all 0.25s var(--ease); font-family: var(--font-lao);
+    }
+    .nav-admin-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+    .hamburger {
+        display: none; flex-direction: column; gap: 5px;
+        background: none; border: none; cursor: pointer; padding: 6px;
+    }
+    .hamburger span { width: 22px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s var(--ease); }
+
+    /* ---- HERO ---- */
+    .hero {
+        position: relative; min-height: 80vh; display: flex; align-items: center;
+        padding-top: 64px; overflow: hidden;
+        background: radial-gradient(ellipse at 30% 40%, rgba(196,30,30,0.08) 0%, transparent 50%),
+                    radial-gradient(ellipse at 70% 60%, rgba(196,153,62,0.04) 0%, transparent 50%),
+                    var(--black);
+    }
+    .hero::before {
+        content: '知'; position: absolute; font-size: 500px; font-weight: 900;
+        color: rgba(196,30,30,0.025); top: 50%; left: 50%;
+        transform: translate(-50%,-50%); pointer-events: none;
+    }
+    .hero-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+        align-items: center; padding: 80px 0;
+    }
+    .hero-content { animation: heroIn 0.9s var(--ease) both; }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 11px; font-weight: 600; letter-spacing: 3px;
+        color: var(--red); border: 1px solid rgba(196,30,30,0.25);
+        padding: 6px 16px; border-radius: 30px; margin-bottom: 24px;
+        font-family: var(--font-body);
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; animation: pulse 2s infinite; }
+    .hero h1 {
+        font-size: clamp(38px, 5vw, 58px); font-weight: 900; line-height: 1.15;
+        margin-bottom: 20px; letter-spacing: -0.5px;
+    }
+    .hero h1 .accent { color: var(--red); }
+    .hero-desc {
+        font-size: 16px; color: var(--gray-3); max-width: 440px;
+        line-height: 1.9; margin-bottom: 32px;
+    }
+    .hero-stats { display: flex; gap: 32px; }
+    .hero-stat-num { font-size: 32px; font-weight: 800; color: var(--white-pure); font-family: var(--font-body); }
+    .hero-stat-label { font-size: 12px; color: var(--gray-2); margin-top: 2px; }
+    .hero-visual {
+        position: relative; animation: heroIn 0.9s var(--ease) 0.15s both;
+    }
+    .hero-card-stack { position: relative; height: 400px; }
+    .hero-preview {
+        position: absolute; background: var(--dark-2); border-radius: var(--radius-lg);
+        border: 1px solid rgba(255,255,255,0.06); overflow: hidden;
+        box-shadow: var(--shadow-lg); transition: transform 0.5s var(--ease);
+    }
+    .hero-preview:nth-child(1) { width: 320px; height: 220px; top: 0; right: 0; z-index: 3; }
+    .hero-preview:nth-child(2) { width: 280px; height: 200px; top: 80px; right: 100px; z-index: 2; opacity: 0.7; transform: scale(0.95); }
+    .hero-preview:nth-child(3) { width: 240px; height: 180px; top: 140px; right: 180px; z-index: 1; opacity: 0.4; transform: scale(0.9); }
+    .hero-preview-cat {
+        font-size: 10px; font-weight: 700; background: var(--red); color: var(--white-pure);
+        padding: 4px 10px; border-radius: 4px; display: inline-block; margin: 16px;
+    }
+    .hero-preview-title { padding: 0 16px; font-size: 14px; font-weight: 700; line-height: 1.5; }
+    .hero-preview-bar { display: flex; gap: 8px; padding: 12px 16px; }
+    .hero-preview-bar span { height: 8px; border-radius: 4px; background: var(--dark-4); }
+
+    /* ---- TICKER ---- */
+    .ticker {
+        background: var(--red); padding: 10px 0; overflow: hidden;
+        position: relative; z-index: 10;
+    }
+    .ticker-inner { display: flex; align-items: center; gap: 16px; }
+    .ticker-badge {
+        font-size: 11px; font-weight: 800; background: var(--white-pure); color: var(--red);
+        padding: 4px 12px; border-radius: 4px; white-space: nowrap; letter-spacing: 1px;
+    }
+    .ticker-scroll { overflow: hidden; flex: 1; }
+    .ticker-text {
+        display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 500;
+        color: var(--white-pure); animation: tickerScroll 40s linear infinite;
+    }
+
+    /* ---- SECTIONS ---- */
+    .section { padding: 64px 0; }
+    .section-head {
+        display: flex; align-items: center; gap: 16px; margin-bottom: 36px; flex-wrap: wrap;
+    }
+    .section-icon { font-size: 20px; }
+    .section-title { font-size: 22px; font-weight: 800; color: var(--white-pure); white-space: nowrap; }
+    .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(196,30,30,0.4), transparent); min-width: 30px; }
+    .section-more {
+        font-size: 12px; color: var(--red); text-decoration: none; font-weight: 600;
+        white-space: nowrap; transition: color 0.2s;
+    }
+    .section-more:hover { color: var(--gold); }
+
+    /* ---- ARTICLE CARDS ---- */
+    .grid-featured { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 64px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 64px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 64px; }
+
+    .card {
+        background: var(--dark-2); border-radius: var(--radius-lg); overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.04); cursor: pointer;
+        transition: all 0.35s var(--ease); position: relative;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(196,30,30,0.2);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(196,30,30,0.1);
+    }
+    .card-img {
+        width: 100%; height: 220px; background: var(--dark-3);
+        background-size: cover; background-position: center;
+        position: relative; overflow: hidden;
+    }
+    .card-img::after {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(transparent 50%, rgba(0,0,0,0.5));
+    }
+    .card-img-placeholder {
+        display: flex; align-items: center; justify-content: center;
+        font-size: 56px; height: 100%;
+        background: linear-gradient(135deg, var(--dark-2) 0%, var(--dark-3) 50%, var(--dark-4) 100%);
+    }
+    .card-cat {
+        position: absolute; top: 14px; left: 14px; z-index: 2;
+        font-size: 10px; font-weight: 700; letter-spacing: 1px;
+        background: var(--red); color: var(--white-pure);
+        padding: 4px 10px; border-radius: 4px;
+    }
+    .card-body { padding: 20px; }
+    .card-title {
+        font-size: 16px; font-weight: 700; line-height: 1.6; margin-bottom: 10px;
+        color: var(--white-pure);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-summary {
+        font-size: 13px; color: var(--gray-2); line-height: 1.7;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        margin-bottom: 14px;
+    }
+    .card-meta {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 11px; color: var(--gray-1);
+        padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .card-time { color: var(--red); font-weight: 600; }
+
+    /* Featured main card */
+    .card-featured {
+        grid-row: 1 / 3; position: relative;
+    }
+    .card-featured .card-img { height: 100%; min-height: 460px; }
+    .card-featured .card-body {
+        position: absolute; bottom: 0; left: 0; right: 0;
+        padding: 48px 28px 28px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.95));
+    }
+    .card-featured .card-title { font-size: 22px; -webkit-line-clamp: 3; }
+    .card-featured .card-summary { -webkit-line-clamp: 3; color: var(--gray-3); }
+
+    /* ---- ARTICLE DETAIL ---- */
+    .article-page { max-width: 780px; margin: 90px auto 60px; padding: 0 24px; }
+    .article-back {
+        display: inline-flex; align-items: center; gap: 8px; color: var(--red);
+        text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 28px;
+        transition: gap 0.2s;
+    }
+    .article-back:hover { gap: 14px; }
+    .article-cat-tag {
+        display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+        background: var(--red); color: var(--white-pure);
+        padding: 5px 12px; border-radius: 4px; margin-bottom: 16px;
+    }
+    .article-page h1 { font-size: 30px; font-weight: 900; line-height: 1.4; margin-bottom: 16px; }
+    .article-meta-bar {
+        display: flex; gap: 20px; color: var(--gray-2); font-size: 13px;
+        margin-bottom: 32px; padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .article-cover {
+        width: 100%; height: 420px; background: var(--dark-2);
+        background-size: cover; background-position: center;
+        border-radius: var(--radius-lg); margin-bottom: 36px; overflow: hidden;
+    }
+    .article-cover-placeholder {
+        display: flex; align-items: center; justify-content: center;
+        font-size: 100px; height: 100%;
+        background: linear-gradient(135deg, var(--dark-2), var(--dark-4));
+    }
+    .article-content { font-size: 16px; line-height: 2.1; color: var(--gray-4); }
+    .article-content p { margin-bottom: 22px; }
+    .article-content img { max-width: 100%; border-radius: var(--radius); margin: 20px 0; }
+    .article-share {
+        display: flex; gap: 10px; margin-top: 40px; padding-top: 24px;
+        border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .share-btn {
+        font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 6px;
+        border: 1px solid rgba(255,255,255,0.1); background: var(--dark-3);
+        color: var(--gray-3); cursor: pointer; transition: all 0.2s;
+        font-family: var(--font-lao);
+    }
+    .share-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* ---- CONTACT ---- */
+    .contact { background: var(--dark-1); padding: 64px 0; border-top: 1px solid rgba(255,255,255,0.04); }
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .contact-item {
+        background: var(--dark-2); padding: 32px; border-radius: var(--radius-lg);
+        text-align: center; border: 1px solid rgba(255,255,255,0.04);
+        transition: all 0.3s var(--ease);
+    }
+    .contact-item:hover { border-color: rgba(196,30,30,0.2); transform: translateY(-3px); }
+    .contact-icon { font-size: 32px; margin-bottom: 14px; }
+    .contact-item h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .contact-item p { font-size: 13px; color: var(--gray-2); }
+
+    /* ---- FOOTER ---- */
+    .footer {
+        padding: 48px 0 24px;
+        border-top: 1px solid rgba(196,30,30,0.15);
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-brand-desc { font-size: 13px; color: var(--gray-2); margin-top: 12px; max-width: 280px; line-height: 1.8; }
+    .footer-col h4 { font-size: 13px; font-weight: 700; margin-bottom: 14px; color: var(--white-pure); }
+    .footer-col a {
+        display: block; font-size: 13px; color: var(--gray-2); text-decoration: none;
+        padding: 3px 0; transition: all 0.2s;
+    }
+    .footer-col a:hover { color: var(--red); padding-left: 6px; }
+    .footer-bottom {
+        text-align: center; padding-top: 24px;
+        border-top: 1px solid rgba(255,255,255,0.04);
+        font-size: 12px; color: var(--gray-1);
+    }
+
+    /* ---- ADMIN PANEL ---- */
+    .admin-overlay {
+        display: none; position: fixed; inset: 0; z-index: 9999;
+        background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+        align-items: flex-start; justify-content: center; padding: 20px;
+        overflow-y: auto;
+    }
+    .admin-overlay.open { display: flex; }
+    .admin-panel {
+        background: var(--dark-1); border-radius: var(--radius-lg);
+        border: 1px solid rgba(196,30,30,0.2);
+        width: 100%; max-width: 640px; margin: 40px auto;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .admin-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .admin-header h2 { font-size: 18px; font-weight: 800; }
+    .admin-close {
+        width: 36px; height: 36px; border-radius: 8px; border: none;
+        background: var(--dark-3); color: var(--gray-3); font-size: 18px;
+        cursor: pointer; transition: all 0.2s;
+    }
+    .admin-close:hover { background: var(--red); color: var(--white-pure); }
+    .admin-body { padding: 24px; }
+    .admin-login { text-align: center; padding: 40px 24px; }
+    .admin-login p { color: var(--gray-2); margin-bottom: 20px; font-size: 14px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-3); margin-bottom: 6px; }
+    .form-input, .form-textarea, .form-select {
+        width: 100%; padding: 12px 14px; border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.08); background: var(--dark-3);
+        color: var(--white); font-family: var(--font-lao); font-size: 14px;
+        transition: border-color 0.2s; outline: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+        border-color: var(--red);
+    }
+    .form-textarea { min-height: 200px; resize: vertical; line-height: 1.8; }
+    .form-select { cursor: pointer; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-hint { font-size: 11px; color: var(--gray-1); margin-top: 4px; }
+
+    .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700;
+        border: none; cursor: pointer; transition: all 0.25s var(--ease);
+        font-family: var(--font-lao);
+    }
+    .btn-red { background: var(--red); color: var(--white-pure); }
+    .btn-red:hover { background: var(--red-deep); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(196,30,30,0.3); }
+    .btn-outline {
+        background: none; color: var(--gray-3);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); }
+    .btn-gold { background: var(--gold); color: var(--black); }
+    .btn-gold:hover { filter: brightness(1.1); }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .admin-status {
+        padding: 10px 14px; border-radius: 8px; font-size: 13px;
+        margin-bottom: 16px; display: none;
+    }
+    .admin-status.success { display: block; background: rgba(34,197,94,0.1); color: #22c55e; border: 1px solid rgba(34,197,94,0.2); }
+    .admin-status.error { display: block; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+    .image-upload-area {
+        border: 2px dashed rgba(255,255,255,0.1); border-radius: 10px;
+        padding: 24px; text-align: center; cursor: pointer;
+        transition: all 0.2s; position: relative;
+    }
+    .image-upload-area:hover { border-color: var(--red); background: var(--red-soft); }
+    .image-upload-area input[type="file"] {
+        position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+    .image-upload-area .upload-icon { font-size: 32px; margin-bottom: 8px; }
+    .image-upload-area p { font-size: 13px; color: var(--gray-2); }
+    .image-preview { max-width: 100%; border-radius: 8px; margin-top: 12px; display: none; }
+
+    /* ---- LOADING ---- */
+    .loading { text-align: center; padding: 60px; color: var(--gray-2); }
+    .spinner {
+        width: 36px; height: 36px; border: 3px solid var(--dark-3);
+        border-top-color: var(--red); border-radius: 50%;
+        animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+    }
+    .empty-state { text-align: center; padding: 48px; color: var(--gray-1); font-size: 14px; }
+
+    /* ---- ANIMATIONS ---- */
+    @keyframes heroIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    @keyframes tickerScroll { 0%{transform:translateX(100%)} 100%{transform:translateX(-200%)} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    .anim-in { opacity: 0; transform: translateY(16px); }
+    .anim-in.visible { animation: fadeUp 0.5s var(--ease) forwards; }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+        .grid-3 { grid-template-columns: 1fr 1fr; }
+        .grid-featured { grid-template-columns: 1fr; }
+        .card-featured .card-img { min-height: 280px; }
+        .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+        .hero-visual { display: none; }
+        .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+        .nav-links { display: none; position: absolute; top: 64px; left:0; right:0; background: rgba(10,10,10,0.98); flex-direction: column; padding: 12px; border-bottom: 1px solid rgba(196,30,30,0.2); }
+        .nav-links.open { display: flex; }
+        .hamburger { display: flex; }
+        .grid-3, .grid-2 { grid-template-columns: 1fr; }
+        .contact-grid { grid-template-columns: 1fr; }
+        .hero-stats { gap: 20px; }
+        .hero-stat-num { font-size: 24px; }
+        .form-row { grid-template-columns: 1fr; }
+        .article-page h1 { font-size: 24px; }
+        .article-cover { height: 240px; }
+    }
+
+    /* ---- SCROLLBAR ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--dark-4); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--red-deep); }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+    <div class="nav-inner">
+        <a href="#" class="nav-logo" onclick="goHome()">
+            <span class="nav-logo-icon">龍</span>
+            <span class="nav-logo-text">ຮູ້ຈີນ</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#" onclick="goHome()" class="active">ໜ້າຫຼັກ</a></li>
+            <li><a href="#news">ຂ່າວ</a></li>
+            <li><a href="#economy">ເສດຖະກິດ</a></li>
+            <li><a href="#tech">ເທັກໂນໂລຊີ</a></li>
+            <li><a href="#culture">ວັດທະນະທຳ</a></li>
+            <li><a href="#travel">ທ່ອງທ່ຽວ</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="nav-admin-btn" onclick="openAdmin()">✍️ ລົງຂ່າວ</button>
+            <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Main App Container -->
+<div id="app">
+    <!-- Content loaded by JS -->
+    <div class="loading"><div class="spinner"></div><p>ກຳລັງໂຫຼດ...</p></div>
+</div>
+
+<!-- Admin Panel Overlay -->
+<div class="admin-overlay" id="adminOverlay">
+    <div class="admin-panel">
+        <div class="admin-header">
+            <h2>✍️ ລົງຂ່າວໃໝ່</h2>
+            <button class="admin-close" onclick="closeAdmin()">&times;</button>
+        </div>
+        <div class="admin-body">
+            <!-- Login form -->
+            <div id="adminLogin" class="admin-login">
+                <p>ໃສ່ລະຫັດ Admin ເພື່ອລົງຂ່າວ</p>
+                <div class="form-group">
+                    <input type="password" class="form-input" id="adminPass" placeholder="ລະຫັດ Admin..." onkeypress="if(event.key==='Enter')loginAdmin()">
+                </div>
+                <button class="btn btn-red btn-block" onclick="loginAdmin()">ເຂົ້າສູ່ລະບົບ</button>
+                <div id="loginError" class="admin-status" style="margin-top:12px"></div>
+            </div>
+
+            <!-- Article form -->
+            <div id="adminForm" style="display:none">
+                <div id="adminStatus" class="admin-status"></div>
+
+                <div class="form-group">
+                    <label class="form-label">ຫົວຂໍ້ຂ່າວ *</label>
+                    <input type="text" class="form-input" id="artTitle" placeholder="ພິມຫົວຂໍ້ຂ່າວ...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ສະຫຼຸບ *</label>
+                    <input type="text" class="form-input" id="artSummary" placeholder="ສະຫຼຸບສັ້ນໆ 1-2 ແຖວ...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">ໝວດໝູ່ *</label>
+                        <select class="form-select" id="artCategory">
+                            <option value="ຂ່າວ">📰 ຂ່າວທົ່ວໄປ</option>
+                            <option value="ເສດຖະກິດ">📊 ເສດຖະກິດ</option>
+                            <option value="ເທັກໂນໂລຊີ">🤖 ເທັກໂນໂລຊີ</option>
+                            <option value="ວັດທະນະທຳ">🏮 ວັດທະນະທຳ</option>
+                            <option value="ທ່ອງທ່ຽວ">✈️ ທ່ອງທ່ຽວ</option>
+                            <option value="ປະສົບການ">💡 ປະສົບການ</option>
+                            <option value="ຄວາມຮູ້">📚 ຄວາມຮູ້</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ເວລາອ່ານ</label>
+                        <select class="form-select" id="artReadTime">
+                            <option value="2 ນາທີ">2 ນາທີ</option>
+                            <option value="3 ນາທີ" selected>3 ນາທີ</option>
+                            <option value="5 ນາທີ">5 ນາທີ</option>
+                            <option value="8 ນາທີ">8 ນາທີ</option>
+                            <option value="10 ນາທີ">10 ນາທີ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ຮູບພາບ</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <input type="file" accept="image/*" id="artImage" onchange="previewImage(this)">
+                        <div class="upload-icon">📷</div>
+                        <p>ກົດເພື່ອເລືອກຮູບ ຫຼື ຖ່າຍຮູບ</p>
+                    </div>
+                    <img class="image-preview" id="imagePreview">
+                    <div class="form-hint">ຫຼື ໃສ່ URL ຮູບໂດຍກົງ:</div>
+                    <input type="text" class="form-input" id="artImageUrl" placeholder="https://..." style="margin-top:6px">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ເນື້ອໃນຂ່າວ *</label>
+                    <textarea class="form-textarea" id="artContent" placeholder="ພິມເນື້ອໃນຂ່າວ...&#10;&#10;ແຕ່ລະວັກໃຫ້ເວັ້ນແຖວ 1 ແຖວ&#10;ລະບົບຈະຈັດຮູບແບບໃຫ້ອັດຕະໂນມັດ"></textarea>
+                    <div class="form-hint">ເວັ້ນ 1 ແຖວ ລະຫວ່າງວັກ. ລະບົບຈະປ່ຽນເປັນ paragraph ໃຫ້ອັດຕະໂນມັດ.</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">ຂ່າວເດັ່ນ?</label>
+                        <select class="form-select" id="artFeatured">
+                            <option value="false">ບໍ່ (ປົກກະຕິ)</option>
+                            <option value="true">ແມ່ນ (ຂ່າວເດັ່ນ)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emoji ປະກອບ</label>
+                        <input type="text" class="form-input" id="artEmoji" placeholder="📰" value="📰">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:8px;">
+                    <button class="btn btn-red" onclick="publishArticle()" id="publishBtn" style="flex:1">
+                        🚀 ເຜີຍແຜ່ຂ່າວ
+                    </button>
+                    <button class="btn btn-outline" onclick="clearForm()">🗑️ ລ້າງ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ============================================
+   ຮູ້ຈີນ — App Engine
+   ============================================ */
+
+// ===========================
+// 🔧 FIREBASE CONFIG
+// ===========================
+// ⚠️ ປ່ຽນຄ່ານີ້ເປັນຂອງເຈົ້າ! (ເບິ່ງຄູ່ມື README)
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+};
+
+// Admin password (ປ່ຽນເປັນລະຫັດຂອງເຈົ້າ)
+const ADMIN_PASSWORD = "rucheen2026";
+
+// ===========================
+// STATE
+// ===========================
+let allArticles = [];
+let isAdmin = false;
+let useFirebase = false;
+let db = null;
+
+// ===========================
+// INIT
+// ===========================
+function init() {
+    try {
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            useFirebase = true;
+            loadArticlesFromFirebase();
+        } else {
+            loadLocalArticles();
+        }
+    } catch(e) {
+        console.log("Firebase not configured, using local mode");
+        loadLocalArticles();
+    }
+    setupScrollEffects();
+}
+
+// ===========================
+// LOCAL STORAGE MODE (ໃຊ້ກ່ອນຕັ້ງ Firebase)
+// ===========================
+function loadLocalArticles() {
+    const saved = localStorage.getItem('rucheen_articles');
+    if (saved) {
+        allArticles = JSON.parse(saved);
+    } else {
+        allArticles = getDefaultArticles();
+        localStorage.setItem('rucheen_articles', JSON.stringify(allArticles));
+    }
+    renderHomePage();
+}
+
+function saveLocalArticles() {
+    localStorage.setItem('rucheen_articles', JSON.stringify(allArticles));
+}
+
+// ===========================
+// FIREBASE MODE
+// ===========================
+function loadArticlesFromFirebase() {
+    db.collection('articles').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
+        allArticles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderHomePage();
+    }, err => {
+        console.error("Firestore error:", err);
+        loadLocalArticles();
+    });
+}
+
+async function saveToFirebase(article) {
+    article.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+    await db.collection('articles').add(article);
+}
+
+async function uploadImage(file) {
+    const storageRef = firebase.storage().ref();
+    const fileRef = storageRef.child('images/' + Date.now() + '_' + file.name);
+    await fileRef.put(file);
+    return await fileRef.getDownloadURL();
+}
+
+// ===========================
+// DEFAULT ARTICLES
+// ===========================
+function getDefaultArticles() {
+    return [
+        {
+            id: "1", title: "ຈີນເປີດເສັ້ນທາງລົດໄຟຄວາມໄວສູງສາຍໃໝ່ ເຊື່ອມຕໍ່ 5 ແຂວງ",
+            summary: "ຈີນປະກາດເປີດເສັ້ນທາງລົດໄຟຄວາມໄວສູງສາຍໃໝ່ ຍາວ 1,200 ກມ ເພື່ອກະຕຸ້ນເສດຖະກິດພາກພື້ນ",
+            content: "<p>ລັດຖະບານຈີນໄດ້ປະກາດເປີດນຳໃຊ້ເສັ້ນທາງລົດໄຟຄວາມໄວສູງສາຍໃໝ່ ທີ່ເຊື່ອມຕໍ່ 5 ແຂວງທາງພາກຕາເວັນຕົກຂອງປະເທດ.</p><p>ເສັ້ນທາງນີ້ມີຄວາມຍາວ 1,200 ກິໂລແມັດ ສາມາດແລ່ນດ້ວຍຄວາມໄວ 350 ກມ/ຊມ.</p><p>ໂຄງການນີ້ເປັນສ່ວນໜຶ່ງຂອງແຜນພັດທະນາທີ່ມີເປົ້າໝາຍເຊື່ອມຕໍ່ທຸກແຂວງດ້ວຍລົດໄຟຄວາມໄວສູງ ພາຍໃນປີ 2030.</p>",
+            category: "ຂ່າວ", date: "15 ມີນາ 2026", readTime: "3 ນາທີ",
+            image: "", emoji: "🚄", featured: true, timestamp: Date.now()
+        },
+        {
+            id: "2", title: "Huawei ເປີດໂຕ Pura 80 Pro ທ້າທາຍ Apple ແລະ Samsung",
+            summary: "Huawei ເປີດໂຕໂທລະສັບເຮືອທຸງລຸ້ນໃໝ່ ພ້ອມຊິບ Kirin ທີ່ພັດທະນາເອງ 100%",
+            content: "<p>Huawei ໄດ້ເປີດໂຕ Pura 80 Pro ພ້ອມກັບຊິບ Kirin ລຸ້ນໃໝ່ ພັດທະນາໂດຍ Huawei ເອງທັງໝົດ.</p><p>ນີ້ຖືເປັນບາດກ້າວສຳຄັນໃນການກ້າວຂ້າມມາດຕະການຄວ່ຳບາດ ແລະ ແຂ່ງຂັນກັບ Apple, Samsung ໂດຍກົງ.</p>",
+            category: "ເທັກໂນໂລຊີ", date: "14 ມີນາ 2026", readTime: "4 ນາທີ",
+            image: "", emoji: "📱", featured: true, timestamp: Date.now() - 86400000
+        },
+        {
+            id: "3", title: "GDP ຈີນໄຕມາດ 1 ເຕີບໂຕ 5.2% ເກີນຄາດໝາຍ",
+            summary: "ເສດຖະກິດຈີນເຕີບໂຕ 5.2% ຂັບເຄື່ອນໂດຍການສົ່ງອອກ ແລະ ເທັກໂນໂລຊີ",
+            content: "<p>GDP ຈີນໃນໄຕມາດ 1 ປີ 2026 ເຕີບໂຕ 5.2% ເກີນກວ່າຄາດໝາຍ 4.8% ທີ່ນັກວິເຄາະຄາດໄວ້.</p><p>ການສົ່ງອອກລົດໄຟຟ້າ ແລະ ສິນຄ້າເທັກໂນໂລຊີ ເປັນຕົວຂັບເຄື່ອນຫຼັກ.</p>",
+            category: "ເສດຖະກິດ", date: "13 ມີນາ 2026", readTime: "5 ນາທີ",
+            image: "", emoji: "📈", featured: true, timestamp: Date.now() - 172800000
+        },
+        {
+            id: "4", title: "ງານບຸນໂຄມໄຟ — ປະເພນີ 2,000 ປີ ຂອງຈີນ",
+            summary: "ສຳຫຼວດປະເພນີງານບຸນໂຄມໄຟ (元宵节) ທີ່ມີປະຫວັດຍາວນານ",
+            content: "<p>ງານບຸນໂຄມໄຟ (元宵节) ແມ່ນເທດສະການສຳຄັນ ຈັດຂຶ້ນວັນທີ 15 ເດືອນ 1 ປະຕິທິນຈັນທະຄະຕິ.</p><p>ຄົນຈີນຈະຈຸດໂຄມໄຟ ແກ້ປິດສະໜາ ແລະ ກິນ Tang Yuan ພ້ອມຄອບຄົວ.</p>",
+            category: "ວັດທະນະທຳ", date: "12 ມີນາ 2026", readTime: "6 ນາທີ",
+            image: "", emoji: "🏮", featured: false, timestamp: Date.now() - 259200000
+        },
+        {
+            id: "5", title: "10 ສະຖານທີ່ທ່ອງທ່ຽວໃນຈີນ ທີ່ຕ້ອງໄປ",
+            summary: "ແນະນຳສະຖານທີ່ສວຍງາມ ຕັ້ງແຕ່ກຳແພງເມືອງຈີນ ຈົນເຖິງ Zhangjiajie",
+            content: "<p>ປະເທດຈີນມີສະຖານທີ່ທ່ອງທ່ຽວສວຍງາມຫຼາຍແຫ່ງ:</p><p>1. ກຳແພງເມືອງຈີນ — ສິ່ງກໍ່ສ້າງທີ່ຍິ່ງໃຫຍ່ທີ່ສຸດ</p><p>2. Zhangjiajie — ເສົາຫີນແຮງບັນດານໃຈໜັງ Avatar</p><p>3. ກຸ້ຍລິ້ນ — ພູມສັນຖານທີ່ສວຍທີ່ສຸດ</p>",
+            category: "ທ່ອງທ່ຽວ", date: "11 ມີນາ 2026", readTime: "8 ນາທີ",
+            image: "", emoji: "🏔️", featured: false, timestamp: Date.now() - 345600000
+        },
+        {
+            id: "6", title: "BYD ກາຍເປັນຜູ້ຜະລິດລົດ EV ອັນດັບ 1 ຂອງໂລກ",
+            summary: "BYD ແຊງ Tesla ດ້ວຍຍອດຂາຍ 4.2 ລ້ານຄັນ",
+            content: "<p>BYD ໄດ້ກາຍເປັນຜູ້ຜະລິດລົດ EV ອັນດັບ 1 ຂອງໂລກ ແຊງ Tesla ສຳເລັດ.</p><p>ຍອດຂາຍລວມ 4.2 ລ້ານຄັນ ເພີ່ມຂຶ້ນ 41% ສ່ວນໃຫຍ່ຈາກຕະຫຼາດຈີນ ແລະ ອາຊຽນ.</p>",
+            category: "ເສດຖະກິດ", date: "10 ມີນາ 2026", readTime: "4 ນາທີ",
+            image: "", emoji: "🚗", featured: false, timestamp: Date.now() - 432000000
+        }
+    ];
+}
+
+// ===========================
+// RENDERING
+// ===========================
+const catEmojis = { 'ຂ່າວ':'📰', 'ເສດຖະກິດ':'📊', 'ເທັກໂນໂລຊີ':'🤖', 'ວັດທະນະທຳ':'🏮', 'ທ່ອງທ່ຽວ':'✈️', 'ປະສົບການ':'💡', 'ຄວາມຮູ້':'📚' };
+
+function cardHTML(a, featured=false) {
+    const imgBg = a.image ? `background-image:url('${a.image}')` : '';
+    const ph = !a.image ? `<div class="card-img-placeholder">${a.emoji||'📰'}</div>` : '';
+    const cls = featured ? 'card card-featured' : 'card anim-in';
+    return `
+    <div class="${cls}" onclick="openArticle('${a.id}')">
+        <div class="card-img" style="${imgBg}">${ph}<span class="card-cat">${a.category}</span></div>
+        <div class="card-body">
+            <h3 class="card-title">${a.title}</h3>
+            <p class="card-summary">${a.summary}</p>
+            <div class="card-meta">
+                <span>📅 ${a.date}</span>
+                <span class="card-time">⏱ ${a.readTime}</span>
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderHomePage() {
+    const featured = allArticles.filter(a => a.featured).slice(0,3);
+    const byCat = (cat) => allArticles.filter(a => a.category === cat).slice(0,3);
+
+    const sections = [
+        { id:'economy', title:'ເສດຖະກິດ', icon:'📊', cat:'ເສດຖະກິດ' },
+        { id:'tech', title:'ເທັກໂນໂລຊີ', icon:'🤖', cat:'ເທັກໂນໂລຊີ' },
+        { id:'culture', title:'ວັດທະນະທຳ', icon:'🏮', cat:'ວັດທະນະທຳ' },
+        { id:'travel', title:'ທ່ອງທ່ຽວ', icon:'✈️', cat:'ທ່ອງທ່ຽວ' },
+    ];
+
+    let catSectionsHTML = sections.map(s => {
+        const items = byCat(s.cat);
+        if (!items.length) return '';
+        return `
+        <section class="section" id="${s.id}">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-icon">${s.icon}</span>
+                    <h2 class="section-title">${s.title}</h2>
+                    <div class="section-line"></div>
+                </div>
+                <div class="grid-3">${items.map(a => cardHTML(a)).join('')}</div>
+            </div>
+        </section>`;
+    }).join('');
+
+    document.getElementById('app').innerHTML = `
+    <!-- Hero -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><span class="dot"></span> LIVE UPDATES</div>
+                    <h1>ຮູ້<span class="accent">ຈີນ</span></h1>
+                    <p class="hero-desc">ແຫຼ່ງຂ່າວ ວັດທະນະທຳ ເສດຖະກິດ ເທັກໂນໂລຊີ ແລະ ປະສົບການ ກ່ຽວກັບປະເທດຈີນ — ສ້າງຂຶ້ນເພື່ອຄົນລາວ</p>
+                    <div class="hero-stats">
+                        <div><div class="hero-stat-num">${allArticles.length}</div><div class="hero-stat-label">ບົດຄວາມ</div></div>
+                        <div><div class="hero-stat-num">7</div><div class="hero-stat-label">ໝວດໝູ່</div></div>
+                        <div><div class="hero-stat-num">24/7</div><div class="hero-stat-label">ອັບເດດ</div></div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-card-stack">
+                        ${featured.slice(0,3).map((a,i) => `
+                        <div class="hero-preview">
+                            <span class="hero-preview-cat">${a.category}</span>
+                            <div class="hero-preview-title">${a.title}</div>
+                            <div class="hero-preview-bar"><span style="width:60%"></span><span style="width:30%"></span></div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ticker -->
+    <div class="ticker">
+        <div class="container">
+            <div class="ticker-inner">
+                <span class="ticker-badge">ຂ່າວດ່ວນ</span>
+                <div class="ticker-scroll">
+                    <span class="ticker-text">${allArticles.slice(0,5).map(a => a.title).join(' &nbsp;•&nbsp; ')} &nbsp;•&nbsp;</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured -->
+    <section class="section" id="news">
+        <div class="container">
+            <div class="section-head">
+                <h2 class="section-title">ຂ່າວເດັ່ນ</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="grid-featured">
+                ${featured.map((a,i) => cardHTML(a, i===0)).join('')}
+            </div>
+        </div>
+    </section>
+
+    ${catSectionsHTML}
+
+    <!-- Contact -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-head"><h2 class="section-title">ຕິດຕໍ່ພວກເຮົາ</h2><div class="section-line"></div></div>
+            <div class="contact-grid">
+                <div class="contact-item"><div class="contact-icon">📧</div><h3>ອີເມວ</h3><p>rucheen.news@gmail.com</p></div>
+                <div class="contact-item"><div class="contact-icon">📘</div><h3>Facebook</h3><p>ຮູ້ຈີນ — RuCheen</p></div>
+                <div class="contact-item"><div class="contact-icon">💬</div><h3>Messenger</h3><p>ຕິດຕໍ່ຜ່ານ Messenger</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="nav-logo"><span class="nav-logo-icon">龍</span><span class="nav-logo-text">ຮູ້ຈີນ</span></div>
+                    <p class="footer-brand-desc">ແຫຼ່ງຂ່າວ ແລະ ປະສົບການ ກ່ຽວກັບປະເທດຈີນ ສຳລັບຄົນລາວ — ສ້າງເພື່ອສະສົມຄັງຄວາມຮູ້ຕະຫຼອດຊີວິດ</p>
+                </div>
+                <div class="footer-col"><h4>ໝວດໝູ່</h4><a href="#news">ຂ່າວ</a><a href="#economy">ເສດຖະກິດ</a><a href="#tech">ເທັກໂນໂລຊີ</a><a href="#culture">ວັດທະນະທຳ</a><a href="#travel">ທ່ອງທ່ຽວ</a></div>
+                <div class="footer-col"><h4>ກ່ຽວກັບ</h4><a href="#">ກ່ຽວກັບເຮົາ</a><a href="#contact">ຕິດຕໍ່</a><a href="#">ນະໂຍບາຍ</a></div>
+            </div>
+            <div class="footer-bottom">&copy; 2026 ຮູ້ຈີນ — RuCheen. ສ້າງດ້ວຍ ❤️ ສຳລັບຄົນລາວ</div>
+        </div>
+    </footer>`;
+
+    setTimeout(observeAnimations, 100);
+}
+
+function openArticle(id) {
+    const a = allArticles.find(x => x.id == id);
+    if (!a) return;
+    window.scrollTo(0,0);
+
+    document.getElementById('app').innerHTML = `
+    <div class="article-page" style="animation: fadeUp 0.5s var(--ease)">
+        <a href="#" class="article-back" onclick="event.preventDefault();goHome()">← ກັບໜ້າຫຼັກ</a>
+        <span class="article-cat-tag">${a.category}</span>
+        <h1>${a.title}</h1>
+        <div class="article-meta-bar">
+            <span>📅 ${a.date}</span>
+            <span>⏱ ${a.readTime}</span>
+            <span>${catEmojis[a.category]||'📰'} ${a.category}</span>
+        </div>
+        ${a.image
+            ? `<div class="article-cover" style="background-image:url('${a.image}')"></div>`
+            : `<div class="article-cover"><div class="article-cover-placeholder">${a.emoji||'📰'}</div></div>`
+        }
+        <div class="article-content">${a.content}</div>
+        <div class="article-share">
+            <button class="share-btn" onclick="shareFB('${a.id}')">📘 Facebook</button>
+            <button class="share-btn" onclick="copyLink('${a.id}')">🔗 Copy Link</button>
+        </div>
+    </div>`;
+}
+
+function goHome() {
+    window.scrollTo(0,0);
+    renderHomePage();
+}
+
+// ===========================
+// ADMIN
+// ===========================
+function openAdmin() { document.getElementById('adminOverlay').classList.add('open'); }
+function closeAdmin() { document.getElementById('adminOverlay').classList.remove('open'); }
+
+function loginAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    if (pass === ADMIN_PASSWORD) {
+        isAdmin = true;
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminForm').style.display = 'block';
+    } else {
+        const el = document.getElementById('loginError');
+        el.className = 'admin-status error';
+        el.textContent = 'ລະຫັດບໍ່ຖືກ! ກະລຸນາລອງໃໝ່';
+    }
+}
+
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('imagePreview');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+async function publishArticle() {
+    const title = document.getElementById('artTitle').value.trim();
+    const summary = document.getElementById('artSummary').value.trim();
+    const category = document.getElementById('artCategory').value;
+    const readTime = document.getElementById('artReadTime').value;
+    const rawContent = document.getElementById('artContent').value.trim();
+    const featured = document.getElementById('artFeatured').value === 'true';
+    const emoji = document.getElementById('artEmoji').value || '📰';
+    const imageUrl = document.getElementById('artImageUrl').value.trim();
+    const imageFile = document.getElementById('artImage').files[0];
+
+    if (!title || !summary || !rawContent) {
+        showStatus('error', 'ກະລຸນາປ້ອນ ຫົວຂໍ້, ສະຫຼຸບ, ແລະ ເນື້ອໃນ!');
+        return;
+    }
+
+    const btn = document.getElementById('publishBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ ກຳລັງເຜີຍແຜ່...';
+
+    try {
+        // Format content
+        const content = rawContent.split('\n').filter(p => p.trim())
+            .map(p => `<p>${p.trim()}</p>`).join('');
+
+        // Handle image
+        let image = imageUrl;
+        if (!image && imageFile && useFirebase) {
+            image = await uploadImage(imageFile);
+        } else if (!image && imageFile) {
+            // Local mode - use data URL
+            image = document.getElementById('imagePreview').src || '';
+        }
+
+        const now = new Date();
+        const months = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
+        const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+        const article = {
+            id: Date.now().toString(),
+            title, summary, content, category,
+            date: dateStr, readTime, image, emoji, featured,
+            timestamp: Date.now()
+        };
+
+        if (useFirebase) {
+            await saveToFirebase(article);
+        } else {
+            allArticles.unshift(article);
+            saveLocalArticles();
+            renderHomePage();
+        }
+
+        showStatus('success', '✅ ເຜີຍແຜ່ຂ່າວສຳເລັດແລ້ວ!');
+        clearForm();
+
+    } catch(err) {
+        showStatus('error', '❌ ເກີດຂໍ້ຜິດພາດ: ' + err.message);
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🚀 ເຜີຍແຜ່ຂ່າວ';
+}
+
+function clearForm() {
+    ['artTitle','artSummary','artContent','artImageUrl'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('artImage').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('artEmoji').value = '📰';
+    document.getElementById('artFeatured').value = 'false';
+}
+
+function showStatus(type, msg) {
+    const el = document.getElementById('adminStatus');
+    el.className = 'admin-status ' + type;
+    el.textContent = msg;
+    setTimeout(() => { el.className = 'admin-status'; el.textContent = ''; }, 4000);
+}
+
+// ===========================
+// SHARE
+// ===========================
+function shareFB(id) {
+    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank');
+}
+function copyLink(id) {
+    navigator.clipboard.writeText(window.location.href).then(() => alert('ກ໋ອບລິ້ງແລ້ວ!'));
+}
+
+// ===========================
+// UI HELPERS
+// ===========================
+function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+}
+
+function setupScrollEffects() {
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('nav');
+        if (nav) nav.classList.toggle('solid', window.scrollY > 60);
+    });
+}
+
+function observeAnimations() {
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach((e,i) => {
+            if (e.isIntersecting) {
+                e.target.style.animationDelay = (i * 0.08) + 's';
+                e.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.anim-in').forEach(el => obs.observe(el));
+}
+
+// ===========================
+// START
+// ===========================
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
